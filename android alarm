@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Завод будильника</title>
+    <style>
+        body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 40px 20px; }
+        .time { font-size: 48px; font-weight: bold; color: #4caf50; margin: 20px 0; }
+        .btn { display: inline-block; padding: 15px 30px; background: #2196F3; color: #fff; text-decoration: none; border-radius: 12px; font-size: 18px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h2>⏰ Установка будильника</h2>
+    <div class="time" id="timeDisplay">--:--</div>
+    <p id="status">Открываю приложение «Часы»...</p>
+    <a id="alarmBtn" class="btn" href="#">Завести будильник вручную</a>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const timeStr = params.get('time') || '08:00';
+        const msg = encodeURIComponent(params.get('msg') || 'Пары в вузе');
+        document.getElementById('timeDisplay').innerText = timeStr;
+
+        const [hour, minute] = timeStr.split(':').map(Number);
+
+        // Формируем системный Intent для Android (стандартный будильник)
+        const androidIntent = `intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${hour};i.android.intent.extra.alarm.MINUTES=${minute};S.android.intent.extra.alarm.MESSAGE=${msg};B.android.intent.extra.alarm.SKIP_UI=false;end`;
+
+        const btn = document.getElementById('alarmBtn');
+        btn.href = androidIntent;
+
+        // Автоматический запуск на Android
+        if (/Android/i.test(navigator.userAgent)) {
+            window.location.href = androidIntent;
+        } else {
+            document.getElementById('status').innerText = 'На iPhone нажми кнопку ниже или используй «Команды»:';
+            btn.href = `shortcuts://run-shortcut?name=StudyAlarm&input=${timeStr}`;
+        }
+    </script>
+</body>
+</html>
